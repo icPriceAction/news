@@ -2,7 +2,7 @@
 // Tool Name:    icPA - News
 // Class:        icPANews
 // Category:     Indicator
-// Version:      1.5.4
+// Version:      1.6.0
 // Platform:     NinjaTrader 8.0+
 // Author:       Istvan Cebrian
 // Brand:        icPriceAction
@@ -19,22 +19,25 @@
 //               alerts, plus a real-time IsInNewsWindow flag for strategies.
 //
 // Changelog:
-//   v1.5.4 - Initial public release. Cleaned and optimized by icPriceAction.
-//          - Renamed to icPANews (namespace NinjaTrader.NinjaScript.Indicators.icPA),
-//             display name "icPA - News".
-//          - Upcoming events are placed where the chart's own time axis shows their
-//            time, on time-based and Tick / Range / Renko / Volume charts alike.
-//          - Upcoming events beyond the chart's right edge (within HUD Lookforward
-//             Minutes) are pinned to the right edge with their time and countdown.
-//          - Collapsing the panel hides the event list; the header line shows the
-//            next event's time and countdown.
-//          - Fixed click-to-collapse not responding while the panel sits over price bars.
-//          - SharpDX brushes, stroke and text formats are created in
-//            OnRenderTargetChanged instead of OnRender.
-//          - Removed LINQ and per-frame list allocations from the render path.
-//          - Default WPF brushes are frozen; the refresh timer is stopped on the UI thread.
-//   v1.4.2 - Strategy API answers in real time only; no countdown for all-day
-//            events; atomic disk cache write; collapsed empty panel divider fix.
+//   v1.6.0 (2026-12-30) - Removed the Show Indicator Label setting. The chart label now works like
+//                         any other indicator: clear the Label box to hide it, and the Indicators
+//                         window falls back to the indicator name instead of a blank line.
+//   v1.5.4 (2026-11-04) - Initial public release. Cleaned and optimized by icPriceAction.
+//                       - Renamed to icPANews (namespace NinjaTrader.NinjaScript.Indicators.icPA),
+//                         display name "icPA - News".
+//                       - Upcoming events are placed where the chart's own time axis shows their
+//                         time, on time-based and Tick / Range / Renko / Volume charts alike.
+//                       - Upcoming events beyond the chart's right edge (within HUD Lookforward
+//                         Minutes) are pinned to the right edge with their time and countdown.
+//                       - Collapsing the panel hides the event list; the header line shows the
+//                         next event's time and countdown.
+//                       - Fixed click-to-collapse not responding while the panel sits over price bars.
+//                       - SharpDX brushes, stroke and text formats are created in
+//                         OnRenderTargetChanged instead of OnRender.
+//                       - Removed LINQ and per-frame list allocations from the render path.
+//                       - Default WPF brushes are frozen; the refresh timer is stopped on the UI thread.
+//   v1.4.2 (2026-11-03) - Strategy API answers in real time only; no countdown for all-day
+//                         events; atomic disk cache write; collapsed empty panel divider fix.
 //   v1.4.1 - Reliable click-to-collapse; empty collapsed panel shrinks to its header.
 //   v1.4.0 - Time format (24h / 12h), day labels, dimmed past events,
 //            click-to-collapse. Defaults: news window 5 / 5 min, alerts off.
@@ -143,7 +146,7 @@ namespace NinjaTrader.NinjaScript.Indicators.icPA
     [TypeConverter("NinjaTrader.NinjaScript.Indicators.icPA.icPANewsTypeConverter")]
     public class icPANews : Indicator
     {
-        public const string IndicatorVersion = "1.5.4";
+        public const string IndicatorVersion = "1.6.0";
 
         #region Static Shared Fields (Across all chart instances & refreshes)
         private static readonly HttpClient httpClient = CreateHttpClient();
@@ -414,26 +417,16 @@ namespace NinjaTrader.NinjaScript.Indicators.icPA
         [Display(Name = "HUD Offset Y", Description = "Vertical distance in pixels from the docked corner. The default keeps top corners clear of the chart's label line.", Order = 6, GroupName = "3. HUD Dashboard")]
         public int HudOffsetY { get; set; }
 
-        [Display(Name = "Show Indicator Label", Description = "Show the indicator name in the chart's top-left label line", Order = 7, GroupName = "3. HUD Dashboard")]
-        public bool ShowIndicatorLabel { get; set; }
-
-        [Display(Name = "Time Format", Description = "24-hour (13:30) or 12-hour (1:30 PM)", Order = 8, GroupName = "3. HUD Dashboard")]
+        [Display(Name = "Time Format", Description = "24-hour (13:30) or 12-hour (1:30 PM)", Order = 7, GroupName = "3. HUD Dashboard")]
         public icPANewsTimeFormat TimeFormat { get; set; }
 
-        [Display(Name = "Dim Past Events", Description = "Draw events that have already happened in the dimmed text color", Order = 9, GroupName = "3. HUD Dashboard")]
+        [Display(Name = "Dim Past Events", Description = "Draw events that have already happened in the dimmed text color", Order = 8, GroupName = "3. HUD Dashboard")]
         public bool DimPastEvents { get; set; }
 
         // Toggled by clicking the HUD; saved with the chart so it survives reloads
         [Browsable(false)]
         public bool HudCollapsed { get; set; }
         #endregion
-
-        // Hides the chart label unless the user wants it.
-        // The name is still returned during SetDefaults so the Indicators dialog lists it normally.
-        public override string DisplayName
-        {
-            get { return (State == State.SetDefaults || ShowIndicatorLabel) ? Name : string.Empty; }
-        }
 
         #region Properties - 4. Timeline Markers
         [Display(Name = "Show Vertical Lines", Description = "Draw vertical timeline markers on chart (hidden on Daily and higher charts)", Order = 1, GroupName = "4. Timeline Markers")]
@@ -615,7 +608,6 @@ namespace NinjaTrader.NinjaScript.Indicators.icPA
                 MaxHudRows = 8;
                 HudOffsetX = 22;
                 HudOffsetY = 22;
-                ShowIndicatorLabel = false;
                 TimeFormat = icPANewsTimeFormat.TwentyFourHour;
                 DimPastEvents = true;
                 HudCollapsed = false;

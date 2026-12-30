@@ -101,7 +101,6 @@ If this tool saves you screen time, improves your execution, or cleans up your c
 | Max HUD Rows | 3. HUD Dashboard | Int (1–50) | 8 | Maximum number of rows listed in the HUD |
 | HUD Offset X | 3. HUD Dashboard | Int (0–2000) | 22 | Horizontal distance in pixels from the docked corner |
 | HUD Offset Y | 3. HUD Dashboard | Int (0–2000) | 22 | Vertical distance in pixels from the docked corner |
-| Show Indicator Label | 3. HUD Dashboard | Bool | False | Show the indicator name in the chart's top-left label line |
 | Time Format | 3. HUD Dashboard | 24-hour / 12-hour | 24-hour | `13:30` or `1:30 PM` |
 | Dim Past Events | 3. HUD Dashboard | Bool | True | Draw events that have already happened in the dimmed color |
 | Show Vertical Lines | 4. Timeline Markers | Bool | True | Draw vertical event markers (hidden on Daily and higher charts) |
@@ -121,6 +120,7 @@ If this tool saves you screen time, improves your execution, or cleans up your c
 
 ## 📝 Changelog
 
+- **v1.6.0** (2026-12-30) - Removed the Show Indicator Label setting: clear the Label box to hide the chart label, like any other indicator.
 - **v1.5.4** - Initial public release. Cleaned and optimized by icPriceAction. Renamed to icPA - News; upcoming events placed on the chart's own time axis on every chart type, and pinned to the right edge with a countdown when off-screen; collapsing the panel leaves a single header line with the next event; click-to-collapse fix; faster, allocation-free rendering.
 - **v1.4.2** - Strategy API answers in real time only; no countdown for all-day events; atomic disk cache write; collapsed empty panel divider fix.
 - **v1.4.1** - Reliable click-to-collapse; empty collapsed panel shrinks to its header.
